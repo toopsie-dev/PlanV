@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "planner";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7f9;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  --color-primary: #059669;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7c3aed;
+  --color-secondary-content: #ffffff;
+  --color-accent: #2563eb;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0f172a;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+  --color-warning: #ea580c;
+  --color-warning-content: #ffffff;
+  --color-error: #e11d48;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+button,
+a,
+input,
+textarea,
+select,
+option {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .card {
+    @apply rounded-box border border-base-300/80 bg-base-100 shadow-xs;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-base-content/80;
+  }
+
+  .field {
+    @apply w-full rounded-[var(--radius-field)] border border-base-300 bg-base-100 px-3.5 py-2.5 text-sm text-base-content outline-none transition placeholder:text-base-content/40 focus:border-primary focus:ring-4 focus:ring-primary/10;
+  }
+
+  .btn-primary {
+    @apply btn border-none bg-neutral text-neutral-content hover:bg-neutral/90;
+  }
+
+  .btn-secondary {
+    @apply btn border-base-300 bg-base-100 text-base-content hover:border-base-content/30 hover:bg-base-200;
+  }
+
+  .btn-emerald {
+    @apply btn border-none bg-primary text-primary-content hover:bg-primary/90;
+  }
+}

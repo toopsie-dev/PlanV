@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RunStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ItemStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM_DAYS
+}
+
+model AppState {
+  id        Int      @id @default(1)
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  timezone     String   @default("Asia/Manila")
+  createdAt    DateTime @default(now())
+
+  categories Category[]
+  templates  ChecklistTemplate[]
+  runs       ChecklistRun[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String   @default("indigo")
+  createdAt DateTime @default(now())
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templates ChecklistTemplate[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model ChecklistTemplate {
+  id          String   @id @default(cuid())
+  userId      String
+  categoryId  String?
+  name        String
+  description String?
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  items    TemplateItem[]
+  runs     ChecklistRun[]
+  recurrence RecurrenceRule?
+
+  @@index([userId, archived])
+}
+
+model TemplateItem {
+  id         String @id @default(cuid())
+  templateId String
+  label      String
+  position   Int    @default(0)
+
+  template ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, position])
+}
+
+model ChecklistRun {
+  id          String    @id @default(cuid())
+  userId      String
+  templateId  String?
+  title       String
+  status      RunStatus @default(IN_PROGRESS)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template ChecklistTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  items    RunItem[]
+
+  @@index([userId, status, startedAt])
+}
+
+model RunItem {
+  id        String     @id @default(cuid())
+  runId     String
+  label     String
+  status    ItemStatus @default(PENDING)
+  notes     String?
+  position  Int        @default(0)
+  updatedAt DateTime   @updatedAt
+
+  run ChecklistRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, position])
+}
+
+model RecurrenceRule {
+  id               String              @id @default(cuid())
+  templateId       String              @unique
+  frequency        RecurrenceFrequency
+  interval         Int                 @default(1)
+  nextDueAt        DateTime?
+  anchorDay        Int?
+  reminderDaysBefore Int               @default(1)
+  enabled          Boolean             @default(true)
+  updatedAt        DateTime             @updatedAt
+
+  template ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([enabled, nextDueAt])
+}
