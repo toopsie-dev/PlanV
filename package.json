@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node -e \"require('fs').rmSync('node_modules/.prisma/client',{recursive:true,force:true})\" && npx prisma generate && next build",
-    "vercel-build": "node -e \"require('fs').rmSync('node_modules/.prisma/client',{recursive:true,force:true})\" && npx prisma generate && next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "postinstall": "prisma generate",
     "lint": "eslint",

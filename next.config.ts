@@ -25,6 +25,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
+  serverExternalPackages: ["@prisma/client", "prisma"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
